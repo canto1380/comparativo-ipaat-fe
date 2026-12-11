@@ -3,8 +3,8 @@ import { Button, Form, Input, Card } from "antd";
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { validaClave } from "../../utils/validations/validation";
 import Cookies from "js-cookie";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
-import { redirectBase } from "../../helpers/redirect";
 import { primeraRutaPermitida } from "../../utils/permisos";
 import loginAPI from "../../utils/authentication/login.js";
 import { User } from "../../context/UserProvider";
@@ -21,6 +21,7 @@ export const COOKIES = {
 const Login = ({ banderaLogin, setBanderaLogin }) => {
   const [loading, setLoading] = useState(false);
   const { login: loginContext } = useContext(User);
+  const navigate = useNavigate();
 
   const claveCookie =
     process.env.REACT_APP_API || process.env.REACT_APP_PRODUCTION;
@@ -56,7 +57,7 @@ const Login = ({ banderaLogin, setBanderaLogin }) => {
         // Contexto
         loginContext(token, user, refreshToken);
         // Redirección
-        redirectBase(primeraRutaPermitida(user).replace(/^\//, ""));
+        navigate(primeraRutaPermitida(user), { replace: true });
         return;
       }
       if(res.status !== 200) {

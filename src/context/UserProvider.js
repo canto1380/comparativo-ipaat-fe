@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useReducer } from 'react'
+import React, { createContext, useCallback, useEffect, useReducer } from 'react'
 import { getTokenLS, getDataToken, getRefreshToken, setToken, setDataToken, setRefreshToken, deleteToken, deleteCookies } from '../helpers/helpers'
 export const User = createContext()
 
@@ -57,13 +57,13 @@ const UserProvider = ({ children }) => {
   }, [])
   
   // Funciones helper para login y logout
-  const login = (token, user, refreshToken) => {
+  const login = useCallback((token, user, refreshToken) => {
     dispatch({ type: 'LOGIN', payload: { token, user, refreshToken } })
-  }
+  }, [dispatch])
   
-  const logout = () => {
+  const logout = useCallback(() => {
     dispatch({ type: 'LOGOUT' })
-  }
+  }, [dispatch])
   
   const value = { 
     state, 

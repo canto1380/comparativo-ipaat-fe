@@ -29,7 +29,7 @@ import { message } from "antd";
 import RolesContainer from "./RolesContainer";
 import { actualizarRol, eliminarRol, getRoles } from "../../utils/queryAPI/roles";
 import { getPermisos } from "../../utils/queryAPI/permisos";
-import { getRolesPermisos } from "../../utils/queryAPI/rolesPermisos";
+import { asignarRolPermiso, getRolesPermisos } from "../../utils/queryAPI/rolesPermisos";
 
 const token = "token-test";
 
@@ -64,6 +64,7 @@ beforeEach(() => {
   getRolesPermisos.mockResolvedValue([]);
   eliminarRol.mockResolvedValue({ status: 200 });
   actualizarRol.mockResolvedValue({ status: 200 });
+  asignarRolPermiso.mockResolvedValue({ status: 201 });
 });
 
 
@@ -112,4 +113,32 @@ test("confirma eliminar rol y llama eliminarRol", async () => {
   await waitFor(() => {
     expect(eliminarRol).toHaveBeenCalledWith(2, token);
   });
+});
+
+test("asigna un permiso y filtra el listado del modal", async () => {
+  getPermisos.mockResolvedValue([
+    { id: 10, nombre_permiso: "periodos.ver", descripcion: "Ver periodos de zafra" },
+    { id: 11, nombre_permiso: "periodos.editar", descripcion: "Editar periodos de zafra" },
+  ]);
+  render(<RolesContainer tokenAuth={token} />);
+  await screen.findByText("Operador");
+
+  const fila = screen.getByText("Operador").closest("tr");
+  await userEvent.click(within(fila).getByTitle("Asignar permisos"));
+
+  expect(await screen.findByText("Ver periodos de zafra")).toBeInTheDocument();
+  expect(screen.getByText("periodos.ver")).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("checkbox", { name: /Ver periodos de zafra/i }));
+
+  await waitFor(() => {
+    expect(asignarRolPermiso).toHaveBeenCalledWith(
+      { id_rol: 2, id_permiso: 10, checked: true },
+      token
+    );
+  });
+
+  await userEvent.type(screen.getByPlaceholderText("Buscar por nombre o descripción"), "editar");
+  expect(screen.queryByText("Ver periodos de zafra")).not.toBeInTheDocument();
+  expect(screen.getByText("Editar periodos de zafra")).toBeInTheDocument();
 });

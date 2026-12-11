@@ -5,6 +5,7 @@ jest.mock("../api", () => ({
 import { api } from "../api";
 import {
   actualizarUsuario,
+  blanquearClave,
   crearUsuario,
   deshabilitarUsuario,
   eliminarUsuario,
@@ -57,4 +58,12 @@ test("eliminarUsuario, deshabilitarUsuario y habilitarUsuario usan PUT", async (
 
   await habilitarUsuario(4, token);
   expect(api).toHaveBeenCalledWith("PUT", "usuarios/restore/4", null, token);
+
+  await blanquearClave(4, { claveNueva: "secret1", claveNueva1: "secret1" }, token);
+  expect(api).toHaveBeenCalledWith(
+    "PATCH",
+    "usuarios/blanquearClave/4",
+    { claveNueva: "secret1", claveNueva1: "secret1" },
+    token
+  );
 });

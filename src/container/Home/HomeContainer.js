@@ -105,7 +105,7 @@ const HomeContainer = ({ tokenAuth }) => {
   const alcanceLabel =
     data?.alcance === "ingenio"
       ? usuario.nombre_ingenio || "Su ingenio"
-      : "Totales Tucumán + Norte";
+      : "Argentina · Tucumán, Salta y Jujuy";
 
   return (
     <ConfigProvider theme={{ token: { colorPrimary: "#011a4b" } }}>
@@ -141,7 +141,9 @@ const HomeContainer = ({ tokenAuth }) => {
           </section>
 
           <section className="home-section">
-            <h3 className="home-section-title">Estadísticas principales</h3>
+            <h3 className="home-section-title">
+              Avance de zafra · {data?.alcance === "ingenio" ? "Partes diarios" : "Argentina · Partes diarios"}
+            </h3>
             <Row className="justify-content-start align-items-center mb-2">
               {encabezados.map((texto) => (
                 <Col key={texto} xs={12} md={6} lg={4} className="mb-1 encabezados-panel fw-bolder">
