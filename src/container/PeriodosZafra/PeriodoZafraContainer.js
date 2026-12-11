@@ -201,6 +201,9 @@ const PeriodoZafraContainer = ({ tokenAuth, routeAPI }) => {
       },
     },
   ];
+  const columnas = tienePermiso(dataUser, "periodos.editar")
+    ? columnsData
+    : columnsData.filter((columna) => columna.key !== "actions");
   const exportarPeriodos = async () => {
     try {
       setLoading(true);
@@ -278,7 +281,7 @@ const PeriodoZafraContainer = ({ tokenAuth, routeAPI }) => {
           />
           <div className="menu-table-wrap">
             <ListadoDatos
-              columns={columnsData}
+              columns={columnas}
               scroll={100}
               data={periodosZafra}
             />

@@ -99,42 +99,96 @@ a {
   color: #8c8c8c;
 }
 
-.roles-permisos-modal .ant-collapse {
-  background: transparent;
-  border: 0;
-}
-
-.roles-permisos-modal .ant-collapse-item {
-  margin-bottom: 8px;
-  border: 1px solid #f0f0f0 !important;
-  border-radius: 8px !important;
-  overflow: hidden;
-}
-
-.roles-permisos-modal .ant-collapse-header {
-  padding: 8px 12px !important;
-  font-weight: 600;
+.roles-permisos-aviso {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f4f6fb;
+  color: #011a4b;
   font-size: 13px;
 }
 
-.roles-permisos-modal .ant-collapse-content-box {
-  padding: 8px 12px 12px !important;
+.roles-permisos-barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.roles-permisos-barra .ant-input-affix-wrapper {
+  flex: 1;
+}
+
+.roles-permisos-conteo {
+  flex: none;
+  font-size: 13px;
+  color: #595959;
+  white-space: nowrap;
+}
+
+.roles-permisos-lista {
+  max-height: min(62vh, 560px);
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.roles-permisos-vacio {
+  margin: 24px 0;
+  text-align: center;
+  color: #8c8c8c;
+}
+
+.roles-permisos-grupo {
+  margin-bottom: 10px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.roles-permisos-grupo header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fafafa;
+}
+
+.roles-permisos-grupo header .ant-checkbox-wrapper {
+  font-weight: 600;
+}
+
+.roles-permisos-grilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  padding: 8px 12px 12px;
 }
 
 .roles-permiso-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid #fafafa;
+  margin-inline-start: 0;
+  padding: 6px 4px;
 }
 
-.roles-permiso-item:last-child {
-  border-bottom: 0;
+.roles-permiso-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.roles-permiso-item .permiso-fila-desc {
-  margin-left: 0;
+.roles-permiso-titulo {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1f1f1f;
+}
+
+@media (max-width: 720px) {
+  .roles-permisos-grilla {
+    grid-template-columns: 1fr;
+  }
 }
 .cursorPointer {
   cursor: pointer;

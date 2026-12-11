@@ -38,14 +38,25 @@ const FormAddEditUsuarios = ({ tokenAuth, routerAPI, dataRegisterEdit }) => {
       }, 1500);
       return;
     }
-    if (res?.response?.status === 400) {
-      const arraysError = res?.response?.data?.errors;
-      setMessageError(arraysError || []);
+    const data = res?.response?.data;
+    const arraysError = data?.errors;
+    const mensaje =
+      data?.message ||
+      data?.Mensaje ||
+      data?.mensaje ||
+      (Array.isArray(arraysError) ? arraysError : "");
+    if (mensaje) {
+      setMessageError(mensaje);
       setDataError(true);
       setTimeout(() => {
         setDataError(false);
       }, 3000);
+      return;
     }
+    setServerError(true);
+    setTimeout(() => {
+      setServerError(false);
+    }, 3000);
   };
 
   const cancelarEdicion = () => {
@@ -122,11 +133,13 @@ const FormAddEditUsuarios = ({ tokenAuth, routerAPI, dataRegisterEdit }) => {
               )}
             </div>
           )}
-          {dataError
-            ? (Array.isArray(messageError) ? messageError : []).map((e, i) => (
-                <MsgError key={i} text1={""} text2={e.msg} />
-              ))
-            : null}
+          {dataError ? (
+            Array.isArray(messageError) ? (
+              messageError.map((e, i) => <MsgError key={i} text1="Error" text2={e.msg} />)
+            ) : (
+              <MsgError text1="Error" text2={messageError} />
+            )
+          ) : null}
           {serverError ? <MsgError text2="Error interno del servidor" /> : null}
         </Form>
       </div>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 jest.mock("../../utils/api", () => ({
@@ -15,6 +15,7 @@ jest.mock("../../utils/queryAPI/usuarios", () => ({
   deshabilitarUsuario: jest.fn(),
   habilitarUsuario: jest.fn(),
   eliminarUsuario: jest.fn(),
+  blanquearClave: jest.fn(),
 }));
 
 jest.mock("../../utils/queryAPI/roles", () => ({
@@ -30,9 +31,11 @@ jest.mock("../../utils/queryAPI/tipoDocumento", () => ({
 }));
 
 
-import { message } from "antd";
+import { message, Modal } from "antd";
 import UsuariosContainer from "./UsuariosContainer";
 import {
+  actualizarUsuario,
+  blanquearClave,
   deshabilitarUsuario,
   eliminarUsuario,
   getUsuarios,
@@ -51,6 +54,12 @@ const usuariosMock = [
     usuario: "activo1",
     nombre: "Ana",
     apellido: "Perez",
+    email: "ana@example.com",
+    fecha_nacimiento: "1990-01-15",
+    sexo: "F",
+    id_tipo_documento: 1,
+    numeroDocumento: "30111222",
+    tipo_documento: "DNI",
     nombre_rol: "Operador",
     nombre_ingenio: "Aguilares",
     id_role: 2,
@@ -97,6 +106,12 @@ beforeEach(() => {
   deshabilitarUsuario.mockResolvedValue({ status: 200 });
   habilitarUsuario.mockResolvedValue({ status: 200 });
   eliminarUsuario.mockResolvedValue({ status: 200 });
+  actualizarUsuario.mockResolvedValue({ status: 200 });
+  blanquearClave.mockResolvedValue({ status: 200 });
+});
+
+afterEach(() => {
+  Modal.destroyAll();
 });
 
 
@@ -120,6 +135,64 @@ test("abre modal de edición al pulsar Editar", async () => {
 
   expect(await screen.findByText("Editar usuario")).toBeInTheDocument();
   expect(screen.getByDisplayValue("activo1")).toBeInTheDocument();
+  expect(screen.getByDisplayValue("Ana")).toBeInTheDocument();
+  expect(screen.getByDisplayValue("ana@example.com")).toBeInTheDocument();
+  expect(screen.getByDisplayValue("30111222")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Blanquear clave" })).toBeInTheDocument();
+});
+
+test("guarda la ficha completa al editar", async () => {
+  renderContainer();
+  await screen.findByText("activo1");
+
+  const fila = screen.getByText("activo1").closest("tr");
+  await userEvent.click(within(fila).getByTitle("Editar"));
+  await screen.findByDisplayValue("Ana");
+
+  await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+  await waitFor(() => {
+    expect(actualizarUsuario).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        usuario: "activo1",
+        nombre: "Ana",
+        apellido: "Perez",
+        email: "ana@example.com",
+        fechaNacimiento: "1990-01-15",
+        sexo: "F",
+        idTipoDocumento: 1,
+        nroDocumento: "30111222",
+        id_role: 2,
+        id_ingenio: 1,
+      }),
+      token
+    );
+  });
+});
+
+test("blanquea la clave sin pedir la clave actual", async () => {
+  renderContainer();
+  await screen.findByText("activo1");
+
+  const fila = screen.getByText("activo1").closest("tr");
+  await userEvent.click(within(fila).getByTitle("Editar"));
+  await screen.findByRole("button", { name: "Blanquear clave" });
+
+  fireEvent.change(screen.getByLabelText("Nueva clave"), { target: { value: "secret1" } });
+  fireEvent.change(screen.getByLabelText("Repetir nueva clave"), { target: { value: "secret1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Blanquear clave" }));
+
+  expect(await screen.findByText(/Se reemplaza la clave de "Ana Perez"/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Blanquear" }));
+
+  await waitFor(() => {
+    expect(blanquearClave).toHaveBeenCalledWith(
+      1,
+      { claveNueva: "secret1", claveNueva1: "secret1" },
+      token
+    );
+  });
 });
 
 test("confirma deshabilitar y llama deshabilitarUsuario", async () => {
@@ -150,6 +223,56 @@ test("confirma habilitar y llama habilitarUsuario", async () => {
   await waitFor(() => {
     expect(habilitarUsuario).toHaveBeenCalledWith(2, token);
   });
+});
+
+test("permite dejar el usuario sin ingenio", async () => {
+  renderContainer();
+  await screen.findByText("activo1");
+
+  const fila = screen.getByText("activo1").closest("tr");
+  await userEvent.click(within(fila).getByTitle("Editar"));
+  await screen.findByDisplayValue("Ana");
+
+  const dialog = screen.getByRole("dialog", { name: /Editar usuario/ });
+  fireEvent.mouseDown(within(dialog).getByLabelText("Ingenio"));
+  fireEvent.click(await screen.findByTitle("Sin ingenio"));
+  await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+  await waitFor(() => {
+    expect(actualizarUsuario).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ id_ingenio: null }),
+      token
+    );
+  });
+});
+
+test("el alta empieza con usuario y clave vacíos", async () => {
+  renderContainer();
+  await screen.findByText("activo1");
+
+  await userEvent.click(screen.getByRole("button", { name: "Agregar" }));
+
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByRole("heading", { name: "Nuevo usuario" })).toBeInTheDocument();
+  const usuario = within(dialog).getByLabelText("Usuario");
+  const clave = within(dialog).getByLabelText("Clave");
+  expect(usuario).toHaveValue("");
+  expect(clave).toHaveValue("");
+  expect(usuario).toHaveAttribute("autocomplete", "new-password");
+  expect(clave).toHaveAttribute("autocomplete", "new-password");
+  expect(usuario).toHaveAttribute("readonly");
+  expect(clave).toHaveAttribute("readonly");
+
+  await userEvent.click(usuario);
+  await userEvent.type(usuario, "nuevo.user");
+  await userEvent.click(clave);
+  await userEvent.type(clave, "clave99");
+
+  expect(usuario).toHaveValue("nuevo.user");
+  expect(clave).toHaveValue("clave99");
+  expect(usuario).not.toHaveAttribute("readonly");
+  expect(clave).not.toHaveAttribute("readonly");
 });
 
 test("confirma eliminar y llama eliminarUsuario", async () => {

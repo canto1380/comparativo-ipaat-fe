@@ -19,7 +19,7 @@ import {
   getRefreshToken,
   getTokenLS,
 } from '../../../helpers/helpers'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SidebarContext } from '../../../context/SidebarProvider';
 import { User } from '../../../context/UserProvider';
 import { tienePermiso } from '../../../utils/permisos';
@@ -33,6 +33,7 @@ const Sidebar = ({ inactivo, tokenAuth, dataUser }) => {
   const { changeStatus } = useContext(SidebarContext)
   const { logout } = useContext(User)
   const location = useLocation()
+  const navigate = useNavigate()
 
   const changeOnSubmit = (e) => {
     changeStatus(e)
@@ -50,19 +51,19 @@ const Sidebar = ({ inactivo, tokenAuth, dataUser }) => {
   const cerrarSesion = async () => {
     try {
       await api('POST', 'signin/logout', { refreshToken: getRefreshToken() }, getTokenLS() || tokenAuth)
-    } catch (error) {
-      logout()
+    } catch {
+      // Limpiar la sesión local aunque falle el cierre remoto.
     }
     logout()
-    window.location.href = '/admin/login'
+    navigate('/login', { replace: true })
   }
 
   const itemsSideBar = [
-    // {
-    //   title: 'home',
-    //   iconName: <BsHouseDoor className='sizeIcon' />,
-    //   name: 'Inicio',
-    // },
+    {
+      title: 'home',
+      iconName: <BsHouseDoor className='sizeIcon' />,
+      name: 'Inicio',
+    },
     {
       title: 'parte-diario',
       iconName: <BsNewspaper className='sizeIcon' />,

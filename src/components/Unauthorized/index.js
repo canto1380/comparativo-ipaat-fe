@@ -1,14 +1,15 @@
 import React, { useEffect, useState, useContext } from 'react'
 import { Modal } from 'antd'
-import { redirectBase } from '../../helpers/redirect'
+import { useNavigate } from 'react-router-dom'
 import { User } from '../../context/UserProvider'
 
 const Unauthorized = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { logout } = useContext(User)
+  const navigate = useNavigate()
   
-  const redirectLogin = async () => {
-    redirectBase('login')
+  const redirectLogin = () => {
+    navigate('/login', { replace: true })
   }
   
   useEffect(() => {

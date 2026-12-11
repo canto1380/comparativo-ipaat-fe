@@ -192,6 +192,9 @@ const DiasParadaContainer = ({ tokenAuth, routeAPI }) => {
       },
     },
   ];
+  const columnas = tienePermiso(dataUser, "dias_parada.editar")
+    ? columnsData
+    : columnsData.filter((columna) => columna.key !== "actions");
   const exportarDiasParadas = async () => {
     try {
       setLoadingDownloadReport(true);
@@ -281,7 +284,7 @@ const DiasParadaContainer = ({ tokenAuth, routeAPI }) => {
           />
           <div className="menu-table-wrap">
             <ListadoDatos
-              columns={columnsData}
+              columns={columnas}
               scroll={100}
               data={diasParadas}
             />

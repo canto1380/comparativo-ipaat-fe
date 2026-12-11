@@ -141,6 +141,9 @@ const DataComparativaContainer = ({ tokenAuth, routeAPI }) => {
       },
     },
   ];
+  const columnas = tienePermiso(dataUser, "datos_comparativos.editar")
+    ? columnsData
+    : columnsData.filter((columna) => columna.key !== "actions");
 
   return (
     <Container fluid>
@@ -167,7 +170,7 @@ const DataComparativaContainer = ({ tokenAuth, routeAPI }) => {
           />
           <div className="menu-table-wrap">
             <ListadoDatos
-              columns={columnsData}
+              columns={columnas}
               scroll={30}
               data={dataComparativa}
             />

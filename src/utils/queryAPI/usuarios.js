@@ -19,3 +19,6 @@ export const eliminarUsuario = async (id, token) => api("PUT", `usuarios/delete/
 export const deshabilitarUsuario = async (id, token) => api("PUT", `usuarios/disable/${id}`, null, token);
 
 export const habilitarUsuario = async (id, token) => api("PUT", `usuarios/restore/${id}`, null, token);
+
+export const blanquearClave = async (id, body, token) =>
+  api("PATCH", `usuarios/blanquearClave/${id}`, body, token);

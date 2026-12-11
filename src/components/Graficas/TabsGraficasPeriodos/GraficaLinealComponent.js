@@ -48,6 +48,8 @@ const GraficaLinealComponent = forwardRef(({
   const chartRef = useRef(null);
   const [checked, setChecked] = useState(false);
   const { dataUser } = useContext(User);
+  const puedeExportarUna = tienePermiso(dataUser, "graficas.exportar_grafica");
+  const puedeSeleccionar = tienePermiso(dataUser, "graficas.exportar_seleccionadas");
 
   useEffect(() => {
 
@@ -129,6 +131,7 @@ const GraficaLinealComponent = forwardRef(({
 
   return (
     <div className="containerGrafica position-relative px-2 pt-3 pb-2">
+      {puedeSeleccionar && (
       <div className="position-absolute top-0 start-0 m-2">
         <input
           type="checkbox"
@@ -138,20 +141,20 @@ const GraficaLinealComponent = forwardRef(({
           style={{ transform: "scale(1.3)" }}
         />
       </div>
-      {/* Botón de menú */}
+      )}
+      {puedeExportarUna && (
       <div className="position-absolute top-0 end-0 m-2">
         <Dropdown
           style={{ transform: "scale(0.9)" }}
         >
           <Dropdown.Toggle variant="dark" size="sm">⋮</Dropdown.Toggle>
           <Dropdown.Menu className='dropdown-export'>
-            {tienePermiso(dataUser, "graficas.exportar_grafica") && (
             <Dropdown.Item onClick={exportExcel}>📊 Exportar Excel</Dropdown.Item>
-            )}
             <Dropdown.Item onClick={exportImagen}>🖼️ Exportar Imagen</Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>
       </div>
+      )}
 
       {/* Gráfico */}
       <div className="chart-wrapper">
